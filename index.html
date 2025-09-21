@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Starting Soon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0e0e10; /* Twitch dark background */
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .background-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #9146ff 0%, transparent 20%),
+                        radial-gradient(circle, #6c40e5 0%, transparent 30%),
+                        radial-gradient(circle, #5b36a1 0%, transparent 40%);
+            background-size: 150% 150%, 120% 120%, 100% 100%;
+            animation: moveBackground 30s infinite linear;
+            z-index: -1;
+            filter: blur(100px);
+            opacity: 0.4;
+        }
+
+        @keyframes moveBackground {
+            0% { background-position: 0% 0%, 50% 50%, 100% 100%; }
+            50% { background-position: 100% 100%, 0% 0%, 50% 50%; }
+            100% { background-position: 0% 0%, 50% 50%, 100% 100%; }
+        }
+
+        .countdown-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 3rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 90%;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .countdown-title {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 2rem;
+            color: #ff4646;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+        }
+
+        .timer-ring-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(255, 70, 70, 0.5);
+            border-radius: 50%;
+            transition: box-shadow 0.5s ease-in-out;
+        }
+
+        .timer-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(#ff4646 360deg, #ff4646 0deg);
+            mask: radial-gradient(transparent 110px, #000 110px);
+            -webkit-mask: radial-gradient(transparent 110px, #000 110px);
+        }
+
+        .timer-text {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .timer-message {
+            margin-top: 2rem;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: #ccc;
+            opacity: 0.8;
+            letter-spacing: 0.05rem;
+        }
+    </style>
+</head>
+<body class="bg-[#0e0e10] text-white">
+
+    <!-- Cool moving background effect -->
+    <div class="background-animation"></div>
+
+    <div class="countdown-container max-w-lg mx-4">
+        <h1 class="countdown-title">STREAM STARTING IN</h1>
+
+        <!-- Timer Circle Container -->
+        <div class="timer-ring-container">
+            <!-- Timer Progress Ring -->
+            <div class="timer-ring" id="timerRing"></div>
+            <!-- Timer Text -->
+            <div class="timer-text" id="timer"></div>
+        </div>
+
+        <p class="timer-message">Get ready, we're live soon!</p>
+    </div>
+
+    <script>
+        const FIVE_MINUTES = 5 * 60 * 1000; // 5 minutes in milliseconds
+        let startTime = Date.now();
+        let animationFrameId;
+
+        const timerEl = document.getElementById('timer');
+        const timerRingEl = document.getElementById('timerRing');
+        const countdownTitleEl = document.querySelector('.countdown-title');
+        const timerMessageEl = document.querySelector('.timer-message');
+        const timerRingContainerEl = document.querySelector('.timer-ring-container');
+
+        function updateCountdown() {
+            const currentTime = Date.now();
+            const elapsedTime = currentTime - startTime;
+            const remainingTimeMs = Math.max(0, FIVE_MINUTES - elapsedTime);
+
+            const totalSeconds = Math.floor(remainingTimeMs / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+
+            const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            timerEl.textContent = formattedTime;
+
+            const percentage = (remainingTimeMs / FIVE_MINUTES) * 100;
+            const angle = percentage * 3.6;
+
+            timerRingEl.style.background = `conic-gradient(#ff4646 ${angle}deg, rgba(255, 255, 255, 0.2) ${angle}deg)`;
+
+            if (remainingTimeMs <= 0) {
+                // Timer finished
+                timerEl.textContent = '00:00';
+                timerRingEl.style.background = 'none';
+                timerRingContainerEl.style.boxShadow = 'none';
+                
+                countdownTitleEl.textContent = 'STARTING SOON!';
+                timerMessageEl.textContent = 'Thanks for waiting, enjoy the stream!';
+                
+                cancelAnimationFrame(animationFrameId);
+                return;
+            }
+
+            animationFrameId = requestAnimationFrame(updateCountdown);
+        }
+
+        window.onload = function() {
+            requestAnimationFrame(updateCountdown);
+        };
+    </script>
+</body>
+</html>
